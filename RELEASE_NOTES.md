@@ -1,5 +1,29 @@
 # Release Notes
 
+## 0.2.0
+
+Favorites, a launcher, and a Tabs button for the Properties editor.
+
+### Favorites
+- A star in the add-on list makes an add-on a favorite.
+- Favorites come first in the Add-ons menu and the launcher, marked with a star.
+
+### Launcher
+- **Ctrl Alt N** in the 3D Viewport opens a search field with every add-on in the Add-ons menu; **Enter** shows the chosen add-on's panels.
+- **Search…** in the Add-ons menu opens it too.
+- The shortcut can be changed under **Interface** in Add-on Nexus's preferences.
+
+### Tabs in the Properties editor
+- **Tabs Button in Properties** adds a **Tabs** button to the Properties editor's header.
+- It shows every tab the editor has at the moment as a large icon with its name, in the editor's own order and groups.
+- **Icon Size** sets how large the icons are. Off until you turn it on.
+
+### Preferences
+- Add-on Nexus's preferences are split into **Interface** and **Add-ons**.
+
+### Next
+- Color groups, and changing several add-ons at once (0.3.0).
+
 ## 0.1.0
 
 The first version: the Add-ons menu, add-on panels in a popover, and managing add-ons.
@@ -20,6 +44,3 @@ The first version: the Add-ons menu, add-on panels in a popover, and managing ad
 - Other add-ons' files are never changed; panels are moved and hidden in memory only.
 - Disabling or uninstalling Add-on Nexus puts every panel back as its add-on made it.
 - Placements are saved and used again when Add-on Nexus is enabled.
-
-### Next
-- Launcher on a shortcut, favourites and colour groups (0.2.0).

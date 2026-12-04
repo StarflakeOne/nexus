@@ -129,9 +129,22 @@ def _hidden_poll(cls, context):
 
 # ---- Registering again ----------------------------------------------------
 
+def _parents_first(classes):
+    """Classes ordered so every panel comes after its parent, otherwise as given."""
+    by_id = {_idname(c): c for c in _all_panels()}
+
+    def depth(cls):
+        d, parent = 0, _parent_id(cls)
+        while parent in by_id and d < 32:
+            d, parent = d + 1, _parent_id(by_id[parent])
+        return d
+
+    return sorted(classes, key=depth)
+
+
 def _reregister(classes, change):
     """Unregister classes (sub-panels first), call change(), register them again."""
-    registered = [c for c in classes if c.is_registered]
+    registered = _parents_first([c for c in classes if c.is_registered])
     for cls in reversed(registered):
         try:
             bpy.utils.unregister_class(cls)
@@ -192,13 +205,7 @@ def forget(module):
 def restore_all():
     """Put every panel Nexus changed back as its add-on made it."""
     classes = list(_originals)
-    by_id = {_idname(c): c for c in classes}
-
-    def depth(cls):
-        d, parent = 0, _parent_id(cls)
-        while parent in by_id and d < 32:
-            d, parent = d + 1, _parent_id(by_id[parent])
-        return d
+    ids = {_idname(c) for c in classes}
 
     # Sub-panels of changed panels must be registered again after their parents.
     sidebar = _sidebar_panels()
@@ -206,11 +213,10 @@ def restore_all():
     while added:
         added = False
         for cls in sidebar:
-            if cls not in classes and _parent_id(cls) in by_id:
+            if cls not in classes and _parent_id(cls) in ids:
                 classes.append(cls)
-                by_id[_idname(cls)] = cls
+                ids.add(_idname(cls))
                 added = True
-    classes.sort(key=depth)
 
     def change():
         for cls in list(_originals):
@@ -218,3 +224,4 @@ def restore_all():
 
     _reregister(classes, change)
     _applied.clear()
+

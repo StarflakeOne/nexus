@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "nexus"
-version = "0.1.0"
+version = "0.2.0"
 name = "Add-on Nexus"
 tagline = "Reach every add-on from the top bar and keep the sidebar clean"
 maintainer = "Lennie Winbladh"
