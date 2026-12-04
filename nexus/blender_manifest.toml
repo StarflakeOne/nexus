@@ -1,0 +1,16 @@
+schema_version = "1.0.0"
+
+id = "nexus"
+version = "0.1.0"
+name = "Add-on Nexus"
+tagline = "Reach every add-on from the top bar and keep the sidebar clean"
+maintainer = "Lennie Winbladh"
+type = "add-on"
+
+blender_version_min = "5.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["Interface", "System"]
+
+[permissions]
+files = "Saves its settings and can uninstall add-ons you choose"
