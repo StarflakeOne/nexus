@@ -18,7 +18,7 @@ The **Add-ons** menu is in the top bar, after **Help**, in every workspace.
 - Choosing an add-on shows its panels in a popover at the mouse, drawn for the 3D Viewport. Sub-panels open and close as in the sidebar. The popover closes when the mouse moves away from it.
 - The sidebar button at the top of the popover opens the sidebar on the add-on's tab, for add-ons that aren't hidden.
 - **Search…** opens the launcher.
-- **Manage…** opens Add-on Nexus's preferences, where all add-ons are managed.
+- **Manage…** opens the add-on list in a window of its own.
 - The menu's items are also found with **F3** search.
 
 ## The launcher
@@ -29,15 +29,15 @@ The shortcut can be changed in Add-on Nexus's preferences, under **Interface**.
 
 ## Tabs in the Properties editor
 
-With **Tabs Button in Properties** on, the Properties editor's header gets a **Tabs** button, at the right. It opens every tab the editor has at the moment as a large icon with its name, in the order and groups of the editor's own tab column. A click shows that tab.
+With **Tabs Button in Properties** on, the Properties editor's header gets a **Tabs** button, right after the editor menu. It opens every tab the editor has at the moment as a large icon with its name, in the order and groups of the editor's own tab column, and in the icon colors of your theme. A click shows that tab. The window fits inside the Properties editor.
 
 **Icon Size** sets how large the icons are. The button is off until you turn it on.
 
 ## Manage
 
-In **Edit › Preferences › Add-ons**, Add-on Nexus's preferences have two sections: **Interface**, with the Properties Tabs button and the launcher shortcut, and **Add-ons**, which lists every installed add-on and extension in alphabetical order.
+**Manage…** in the Add-ons menu opens a window with every installed add-on and extension in alphabetical order. The same list is in Add-on Nexus's preferences, in **Edit › Preferences › Add-ons**, under **Add-ons**, next to **Interface** with the Properties Tabs button and the launcher shortcut.
 
-- **Search** and **All**, **Enabled** or **Disabled** narrow the list; the refresh button reads it again.
+- **Search** and **All**, **Enabled** or **Disabled** narrow the list; the refresh button reads it again. The list scrolls.
 - The star makes the add-on a favorite.
 - The checkbox enables or disables the add-on.
 - **Sidebar** places an enabled add-on's sidebar panels:
@@ -57,3 +57,13 @@ Add-on Nexus never changes other add-ons' files. Panels are moved and hidden in 
 - If Blender quits or crashes, nothing is left behind: the next time, every add-on starts as it was made.
 - The placements, favorites and Interface settings you chose are kept in Add-on Nexus's own settings file and are used again when it's enabled.
 - Add-ons enabled or disabled anywhere, also in Blender's own preferences, are followed within a couple of seconds.
+
+## Building the icons
+
+The Tabs button's icons are kept in `nexus/icons.npz`, made from Blender's own icon files. To make it again, for example for icons a new Blender version changed:
+
+```sh
+python3 tools/build_icons.py <path to the Blender source>
+```
+
+It needs `numpy`, `cairosvg` and `Pillow`.

@@ -249,11 +249,18 @@ class NEXUS_OT_show_in_sidebar(bpy.types.Operator):
 
 class NEXUS_OT_manage(bpy.types.Operator):
     bl_idname = "nexus.manage"
-    bl_label = "Manage Add-ons"
+    bl_label = "Add-on Nexus"
     bl_description = "Enable, disable, place and uninstall add-ons"
 
+    def invoke(self, context, event):
+        refresh_list()
+        width = round(640 * (context.preferences.system.ui_scale or 1.0))
+        return context.window_manager.invoke_props_dialog(self, width=width, confirm_text="Close")
+
+    def draw(self, context):
+        draw_addon_list(self.layout, context.window_manager)
+
     def execute(self, context):
-        bpy.ops.preferences.addon_show(module=__package__)
         return {"FINISHED"}
 
 
@@ -411,6 +418,65 @@ def _shown(item, wm):
     return not search or search in item.name.casefold()
 
 
+class NEXUS_UL_addons(bpy.types.UIList):
+    """Every installed add-on, one row each, filtered by Nexus's search and Show."""
+
+    def draw_item(self, context, layout, data, item, icon, active_data, active_property, index):
+        split = layout.split(factor=0.45)
+
+        left = split.row(align=True)
+        left.prop(item, "favorite", text="", emboss=False,
+                  icon="SOLO_ON" if item.favorite else "SOLO_OFF")
+        left.operator(
+            "nexus.toggle_addon", text="", emboss=False,
+            icon="CHECKBOX_HLT" if item.enabled else "CHECKBOX_DEHLT",
+        ).module = item.module
+        left.label(text=item.name)
+
+        right = split.split(factor=0.82)
+        place = right.row(align=True)
+        if item.enabled and item.has_panels:
+            place.prop(item, "mode", text="")
+            if item.mode == "custom":
+                place.prop(item, "tab", text="", placeholder="Tab name")
+        elif item.enabled:
+            place.label(text="No sidebar panels")
+        else:
+            place.label(text="")
+
+        actions = right.row(align=True)
+        actions.alignment = "RIGHT"
+        actions.operator("preferences.addon_show", text="", icon="PREFERENCES", emboss=False).module = item.module
+        if item.protected:
+            actions.label(text="", icon="LOCKED")
+        else:
+            actions.operator("nexus.uninstall_addon", text="", icon="TRASH", emboss=False).module = item.module
+
+    def draw_filter(self, context, layout):
+        pass  # Nexus's own search and Show are above the list.
+
+    def filter_items(self, context, data, property):
+        wm = context.window_manager
+        items = getattr(data, property)
+        flags = [self.bitflag_filter_item if _shown(i, wm) else 0 for i in items]
+        return flags, []
+
+
+def draw_addon_list(layout, wm):
+    """The add-on list, shared by the Manage window and Nexus's preferences."""
+    row = layout.row()
+    row.prop(wm, "nexus_search", text="", icon="VIEWZOOM", placeholder="Search add-ons…")
+    row.prop(wm, "nexus_filter", expand=True)
+    row.operator("nexus.refresh", text="", icon="FILE_REFRESH")
+
+    row = layout.row(align=True)
+    row.operator("nexus.set_all", text="Hide All").mode = "hidden"
+    row.operator("nexus.set_all", text="All to Nexus Tab").mode = "nexus"
+    row.operator("nexus.set_all", text="Restore All").mode = "own"
+
+    layout.template_list("NEXUS_UL_addons", "", wm, "nexus_addons", wm, "nexus_active", rows=14)
+
+
 def _interface_changed(prefs, context):
     if _syncing:
         return
@@ -474,51 +540,7 @@ class NEXUS_AP_preferences(bpy.types.AddonPreferences):
             col.prop(kmi, "type", text="Launcher Shortcut", full_event=True)
 
     def draw_addons(self, layout, wm):
-        row = layout.row()
-        row.prop(wm, "nexus_search", text="", icon="VIEWZOOM", placeholder="Search add-ons…")
-        row.prop(wm, "nexus_filter", expand=True)
-        row.operator("nexus.refresh", text="", icon="FILE_REFRESH")
-
-        row = layout.row(align=True)
-        row.operator("nexus.set_all", text="Hide All").mode = "hidden"
-        row.operator("nexus.set_all", text="All to Nexus Tab").mode = "nexus"
-        row.operator("nexus.set_all", text="Restore All").mode = "own"
-
-        box = layout.box()
-        col = box.column(align=True)
-        shown = [i for i in wm.nexus_addons if _shown(i, wm)]
-        for item in shown:
-            split = col.split(factor=0.45)
-
-            left = split.row(align=True)
-            left.prop(item, "favorite", text="", emboss=False,
-                      icon="SOLO_ON" if item.favorite else "SOLO_OFF")
-            left.operator(
-                "nexus.toggle_addon", text="", emboss=False,
-                icon="CHECKBOX_HLT" if item.enabled else "CHECKBOX_DEHLT",
-            ).module = item.module
-            left.label(text=item.name)
-
-            right = split.split(factor=0.82)
-            place_row = right.row(align=True)
-            if item.enabled and item.has_panels:
-                place_row.prop(item, "mode", text="")
-                if item.mode == "custom":
-                    place_row.prop(item, "tab", text="", placeholder="Tab name")
-            elif item.enabled:
-                place_row.label(text="No sidebar panels")
-            else:
-                place_row.label(text="")
-
-            actions = right.row(align=True)
-            actions.alignment = "RIGHT"
-            actions.operator("preferences.addon_show", text="", icon="PREFERENCES", emboss=False).module = item.module
-            if item.protected:
-                actions.label(text="", icon="LOCKED")
-            else:
-                actions.operator("nexus.uninstall_addon", text="", icon="TRASH", emboss=False).module = item.module
-        if not shown:
-            col.label(text="No add-ons match")
+        draw_addon_list(layout, wm)
 
 
 # ---- Registration ---------------------------------------------------------
@@ -535,6 +557,7 @@ classes = (
     NEXUS_OT_refresh,
     NEXUS_MT_addons,
     NEXUS_OT_launcher,
+    NEXUS_UL_addons,
     NEXUS_AP_preferences,
 )
 
@@ -578,6 +601,7 @@ def register():
     bpy.types.WindowManager.nexus_addons = bpy.props.CollectionProperty(type=NexusAddonItem)
     bpy.types.WindowManager.nexus_search = bpy.props.StringProperty(name="Search", options={"TEXTEDIT_UPDATE"})
     bpy.types.WindowManager.nexus_filter = bpy.props.EnumProperty(name="Show", items=FILTER_ITEMS, default="ALL")
+    bpy.types.WindowManager.nexus_active = bpy.props.IntProperty(options={"HIDDEN"})
     bpy.types.TOPBAR_MT_editor_menus.append(_draw_topbar)
     bpy.app.timers.register(_start_timer, first_interval=0.1, persistent=True)
     bpy.app.timers.register(_sync_timer, first_interval=0.5, persistent=True)
@@ -598,6 +622,7 @@ def unregister():
     bpy.types.TOPBAR_MT_editor_menus.remove(_draw_topbar)
     # Everything Nexus moved or hid goes back first, whatever else fails.
     panels.restore_all()
+    del bpy.types.WindowManager.nexus_active
     del bpy.types.WindowManager.nexus_filter
     del bpy.types.WindowManager.nexus_search
     del bpy.types.WindowManager.nexus_addons
