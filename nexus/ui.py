@@ -4,7 +4,7 @@ import types
 
 import bpy
 
-from . import addons, panels, properties_tabs, settings
+from . import addons, panels, settings
 
 SYNC_SECONDS = 2.0
 
@@ -477,40 +477,8 @@ def draw_addon_list(layout, wm):
     layout.template_list("NEXUS_UL_addons", "", wm, "nexus_addons", wm, "nexus_active", rows=14)
 
 
-def _interface_changed(prefs, context):
-    if _syncing:
-        return
-    old = settings.interface()
-    for key in settings.INTERFACE_DEFAULTS:
-        value = getattr(prefs, key)
-        if value != old[key]:
-            settings.store_interface(key, value)
-    for window in context.window_manager.windows:
-        for area in window.screen.areas:
-            if area.type == "PROPERTIES":
-                area.tag_redraw()
-
-
-def load_interface():
-    """Show the saved Interface settings in the preferences."""
-    global _syncing
-    prefs = bpy.context.preferences.addons[__package__].preferences
-    _syncing = True
-    try:
-        for key, value in settings.interface().items():
-            setattr(prefs, key, value)
-    finally:
-        _syncing = False
-
-
 class NEXUS_AP_preferences(bpy.types.AddonPreferences):
     bl_idname = __package__
-
-    properties_button: bpy.props.BoolProperty(
-        name="Tabs Button in Properties", default=False, update=_interface_changed,
-        description="Add a Tabs button to the Properties editor's header with every tab as a large icon")
-    properties_icon_size: bpy.props.FloatProperty(
-        name="Icon Size", min=1.0, max=4.0, default=2.5, step=10, precision=1, update=_interface_changed)
 
     def draw(self, context):
         layout = self.layout
@@ -529,12 +497,6 @@ class NEXUS_AP_preferences(bpy.types.AddonPreferences):
         layout.use_property_split = True
         layout.use_property_decorate = False
         col = layout.column()
-        col.prop(self, "properties_button")
-        sub = col.column()
-        sub.active = self.properties_button
-        sub.prop(self, "properties_icon_size", slider=True)
-
-        col.separator()
         kmi = _user_launcher_kmi(context)
         if kmi:
             col.prop(kmi, "type", text="Launcher Shortcut", full_event=True)
@@ -596,29 +558,18 @@ def register():
     settings.reset_cache()
     for cls in classes:
         bpy.utils.register_class(cls)
-    properties_tabs.register()
     _register_keymap()
     bpy.types.WindowManager.nexus_addons = bpy.props.CollectionProperty(type=NexusAddonItem)
     bpy.types.WindowManager.nexus_search = bpy.props.StringProperty(name="Search", options={"TEXTEDIT_UPDATE"})
     bpy.types.WindowManager.nexus_filter = bpy.props.EnumProperty(name="Show", items=FILTER_ITEMS, default="ALL")
     bpy.types.WindowManager.nexus_active = bpy.props.IntProperty(options={"HIDDEN"})
     bpy.types.TOPBAR_MT_editor_menus.append(_draw_topbar)
-    bpy.app.timers.register(_start_timer, first_interval=0.1, persistent=True)
     bpy.app.timers.register(_sync_timer, first_interval=0.5, persistent=True)
 
 
-def _start_timer():
-    try:
-        load_interface()
-    except (KeyError, AttributeError) as error:
-        print(f"Add-on Nexus: {error}")
-    return None
-
-
 def unregister():
-    for timer in (_start_timer, _sync_timer):
-        if bpy.app.timers.is_registered(timer):
-            bpy.app.timers.unregister(timer)
+    if bpy.app.timers.is_registered(_sync_timer):
+        bpy.app.timers.unregister(_sync_timer)
     bpy.types.TOPBAR_MT_editor_menus.remove(_draw_topbar)
     # Everything Nexus moved or hid goes back first, whatever else fails.
     panels.restore_all()
@@ -627,6 +578,5 @@ def unregister():
     del bpy.types.WindowManager.nexus_search
     del bpy.types.WindowManager.nexus_addons
     _unregister_keymap()
-    properties_tabs.unregister()
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)

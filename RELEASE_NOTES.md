@@ -2,7 +2,7 @@
 
 ## 0.2.0
 
-Favorites, a launcher, and a Tabs button for the Properties editor.
+Favorites, a launcher, and the add-on list in a window of its own.
 
 ### Favorites
 - A star in the add-on list makes an add-on a favorite.
@@ -12,13 +12,6 @@ Favorites, a launcher, and a Tabs button for the Properties editor.
 - **Ctrl Alt N** in the 3D Viewport opens a search field with every add-on in the Add-ons menu; **Enter** shows the chosen add-on's panels.
 - **Search…** in the Add-ons menu opens it too.
 - The shortcut can be changed under **Interface** in Add-on Nexus's preferences.
-
-### Tabs in the Properties editor
-- **Tabs Button in Properties** adds a **Tabs** button, an icon of four squares, to the Properties editor's header, right after the editor menu.
-- It shows every tab the editor has at the moment as a large icon with its name, in the editor's own order and groups, and in the icon colors of your theme.
-- A click shows the tab and closes the popover, so the tab is in view at once.
-- The popover fits inside the Properties editor.
-- **Icon Size** sets how large the icons are. Off until you turn it on.
 
 ### Manage
 - **Manage…** opens the add-on list in a window of its own, so Blender's Add-ons page is never left filtered.
