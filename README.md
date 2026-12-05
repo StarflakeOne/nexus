@@ -29,9 +29,12 @@ The shortcut can be changed in Add-on Nexus's preferences, under **Interface**.
 
 ## Manage
 
-**Manage…** in the Add-ons menu opens a window with every installed add-on and extension in alphabetical order. The same list is in Add-on Nexus's preferences, in **Edit › Preferences › Add-ons**, under **Add-ons**, next to **Interface** with the launcher shortcut.
+**Manage…** in the Add-ons menu opens a window with every installed add-on and extension. The same list is in Add-on Nexus's preferences, in **Edit › Preferences › Add-ons**, under **Add-ons**, next to **Interface** with the launcher shortcut.
 
-- **Search** and **All**, **Enabled** or **Disabled** narrow the list; the refresh button reads it again. The list scrolls.
+- At the top, **Installed**, **Enabled**, **In the Sidebar** and **Hidden** count the add-ons.
+- **Search** and **All**, **Enabled** or **Disabled** narrow the list; the refresh button reads it again.
+- The list has three sections, each in alphabetical order and with its count: **Favorites**, **In the Sidebar** for enabled add-ons with sidebar panels, and **Other Add-ons**, closed until you open it.
+- An icon before each name tells what it is: the Blender logo for add-ons that come with Blender, a package for extensions and a plug for older add-ons.
 - The star makes the add-on a favorite.
 - The checkbox enables or disables the add-on.
 - **Sidebar** places an enabled add-on's sidebar panels:
@@ -39,9 +42,9 @@ The shortcut can be changed in Add-on Nexus's preferences, under **Interface**.
   - **Hidden**: the add-on stays enabled, but its panels are out of the sidebar. They're still in the popover.
   - **Nexus tab**: in the **Nexus** tab, together with other add-ons placed there.
   - **Own tab**: where the add-on put them.
-- **Hide All**, **All to Nexus Tab** and **Restore All** place every enabled add-on with sidebar panels at once.
+- **Hide All**, **Nexus Tab** and **Restore All**, at the bottom, place every enabled add-on with sidebar panels at once.
 - The gear button opens the add-on's own preferences.
-- The trash button uninstalls the add-on and deletes its files, after asking. Add-ons that come with Blender show a lock instead and can't be uninstalled.
+- The trash button uninstalls the add-on and deletes its files, after asking. Add-ons that come with Blender can't be uninstalled and have no trash button.
 
 ## Restoring
 

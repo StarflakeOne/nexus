@@ -15,7 +15,11 @@ Favorites, a launcher, and the add-on list in a window of its own.
 
 ### Manage
 - **Manage…** opens the add-on list in a window of its own, so Blender's Add-ons page is never left filtered.
-- The list scrolls.
+- Counts at the top: Installed, Enabled, In the Sidebar and Hidden.
+- The list is split into **Favorites**, **In the Sidebar** and **Other Add-ons**, the last one closed until you open it.
+- An icon tells add-ons that come with Blender, extensions and older add-ons apart.
+- Add-ons without sidebar panels no longer show "No sidebar panels", and Blender's own add-ons no longer show a lock.
+- Placements in the list have icons; **All to Nexus Tab** is now **Nexus Tab**, and the three buttons are at the bottom.
 - Add-on Nexus's preferences are split into **Interface** and **Add-ons**.
 
 ### Next
