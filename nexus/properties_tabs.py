@@ -39,12 +39,14 @@ class NEXUS_MT_properties_tabs(bpy.types.Menu):
     # A menu, not a popover: Blender closes a menu on a click, so the chosen tab shows at once.
     bl_idname = "NEXUS_MT_properties_tabs"
     bl_label = "Tabs"
+    bl_description = "Every tab of the Properties editor as a large icon"
 
     def draw(self, context):
-        layout = self.layout
         space = context.space_data
         size = settings.interface()["properties_icon_size"]
         width, columns = _fit(context)
+        # One column holds everything: a menu would place each group beside the one before.
+        layout = self.layout.column()
         layout.ui_units_x = width
 
         first = True
@@ -95,7 +97,7 @@ class NEXUS_OT_properties_tab(bpy.types.Operator):
 # ever draws its header without that menu, the button goes at the end instead.
 
 def _draw_button(layout):
-    layout.menu(NEXUS_MT_properties_tabs.bl_idname, text="Tabs", icon="IMGDISPLAY")
+    layout.menu(NEXUS_MT_properties_tabs.bl_idname, text="", icon="IMGDISPLAY")
 
 
 class _LayoutProxy:

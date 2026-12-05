@@ -14,7 +14,7 @@ Favorites, a launcher, and a Tabs button for the Properties editor.
 - The shortcut can be changed under **Interface** in Add-on Nexus's preferences.
 
 ### Tabs in the Properties editor
-- **Tabs Button in Properties** adds a **Tabs** button to the Properties editor's header, right after the editor menu.
+- **Tabs Button in Properties** adds a **Tabs** button, an icon of four squares, to the Properties editor's header, right after the editor menu.
 - It shows every tab the editor has at the moment as a large icon with its name, in the editor's own order and groups, and in the icon colors of your theme.
 - A click shows the tab and closes the menu, so the tab is in view at once.
 - The menu fits inside the Properties editor.
