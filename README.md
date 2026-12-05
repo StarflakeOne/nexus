@@ -29,7 +29,7 @@ The shortcut can be changed in Add-on Nexus's preferences, under **Interface**.
 
 ## Tabs in the Properties editor
 
-With **Tabs Button in Properties** on, the Properties editor's header gets a **Tabs** button, right after the editor menu. It opens every tab the editor has at the moment as a large icon with its name, in the order and groups of the editor's own tab column, and in the icon colors of your theme. A click shows that tab. The window fits inside the Properties editor.
+With **Tabs Button in Properties** on, the Properties editor's header gets a **Tabs** button, right after the editor menu. It opens every tab the editor has at the moment as a large icon with its name, in the order and groups of the editor's own tab column, and in the icon colors of your theme. A click shows that tab and closes the menu, so the tab is in view at once. The menu fits inside the Properties editor.
 
 **Icon Size** sets how large the icons are. The button is off until you turn it on.
 

@@ -28,19 +28,17 @@ def _groups():
 
 
 def _fit(context):
-    """Popover width and columns that fit inside the Properties editor."""
+    """Menu width and columns that fit inside the Properties editor."""
     unit = UNIT_PX * (context.preferences.system.ui_scale or 1.0)
     available = max(TILE_UNITS, context.area.width / unit - 1.5)
     columns = max(1, min(MAX_COLUMNS, int(available // TILE_UNITS)))
     return columns * TILE_UNITS, columns
 
 
-class NEXUS_PT_properties_tabs(bpy.types.Panel):
-    bl_idname = "NEXUS_PT_properties_tabs"
+class NEXUS_MT_properties_tabs(bpy.types.Menu):
+    # A menu, not a popover: Blender closes a menu on a click, so the chosen tab shows at once.
+    bl_idname = "NEXUS_MT_properties_tabs"
     bl_label = "Tabs"
-    bl_space_type = "PROPERTIES"
-    bl_region_type = "HEADER"
-    bl_ui_units_x = int(TILE_UNITS)
 
     def draw(self, context):
         layout = self.layout
@@ -97,7 +95,7 @@ class NEXUS_OT_properties_tab(bpy.types.Operator):
 # ever draws its header without that menu, the button goes at the end instead.
 
 def _draw_button(layout):
-    layout.popover(NEXUS_PT_properties_tabs.bl_idname, text="Tabs", icon="PROPERTIES")
+    layout.menu(NEXUS_MT_properties_tabs.bl_idname, text="Tabs", icon="IMGDISPLAY")
 
 
 class _LayoutProxy:
@@ -153,7 +151,7 @@ def _unhook_header():
             funcs[index] = func.nexus_original
 
 
-classes = (NEXUS_PT_properties_tabs, NEXUS_OT_properties_tab)
+classes = (NEXUS_MT_properties_tabs, NEXUS_OT_properties_tab)
 
 
 def register():
