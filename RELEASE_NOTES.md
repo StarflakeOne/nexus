@@ -1,5 +1,31 @@
 # Release Notes
 
+## 0.3.0
+
+Backup and restore, groups, recently opened add-ons, and changing several add-ons at once.
+
+### Backup and restore
+- **Back Up…** saves the add-ons you choose to one zip file: their files, whether they're enabled, their preferences, and their placement, favorite mark and group in Add-on Nexus.
+- **Restore…** lists what a backup holds, with each add-on's version and whether it's installed; choose what to restore.
+- Missing add-ons and other versions are installed from the backup; add-ons in the same version only get their settings back.
+- A summary shows what was installed, what only had its settings restored and what couldn't be restored.
+
+### Groups
+- Groups with a name and one of Blender's eight collection colors, in a **Groups** section of the add-on list.
+- A group button on each row puts the add-on in a group; a group button by the search shows one group only.
+- Each group is a submenu of the Add-ons menu.
+- One click turns a whole group on or off, in the list or in its submenu.
+
+### Recently opened
+- The last five add-ons you opened, marked with a clock, come after the favorites in the Add-ons menu and the launcher.
+
+### Changing several at once
+- The arrow button by the search turns on selecting, with **All** and **None**.
+- **Change** enables, disables or marks the selected add-ons as favorites; **Place** places their sidebar panels; **Group** puts them in a group.
+
+### Next
+- Updates with **Update All**, clashing shortcuts, and a documentation link per add-on (0.4.0).
+
 ## 0.2.0
 
 Favorites, a launcher, and the add-on list in a window of its own.
@@ -21,9 +47,6 @@ Favorites, a launcher, and the add-on list in a window of its own.
 - Add-ons without sidebar panels no longer show "No sidebar panels", and Blender's own add-ons no longer show a lock.
 - Placements in the list have icons; **All to Nexus Tab** is now **Nexus Tab**, and the three buttons are at the bottom.
 - Add-on Nexus's preferences are split into **Interface** and **Add-ons**.
-
-### Next
-- Color groups, and changing several add-ons at once (0.3.0).
 
 ## 0.1.0
 
