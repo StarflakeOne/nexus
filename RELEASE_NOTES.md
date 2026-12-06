@@ -1,5 +1,20 @@
 # Release Notes
 
+## 0.4.0
+
+Extension updates, shortcut clashes and documentation links.
+
+### Updates
+- **Check for Updates** asks every online extension repository for newer versions.
+- A bar above the list counts the updates, with **Update All**.
+- A download button on an extension's row updates just that one.
+
+### Shortcut clashes
+- A **Shortcut Clashes** section lists keys that an add-on shares with another add-on or with Blender in the same editor.
+
+### Documentation
+- A question mark on each row opens the add-on's documentation or website, for add-ons that give one.
+
 ## 0.3.0
 
 Backup and restore, groups, recently opened add-ons, and changing several add-ons at once.
@@ -22,9 +37,6 @@ Backup and restore, groups, recently opened add-ons, and changing several add-on
 ### Changing several at once
 - The arrow button by the search turns on selecting, with **All** and **None**.
 - **Change** enables, disables or marks the selected add-ons as favorites; **Place** places their sidebar panels; **Group** puts them in a group.
-
-### Next
-- Updates with **Update All**, clashing shortcuts, and a documentation link per add-on (0.4.0).
 
 ## 0.2.0
 

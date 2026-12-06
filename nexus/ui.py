@@ -4,7 +4,7 @@ import types
 
 import bpy
 
-from . import addons, panels, settings
+from . import addons, panels, settings, shortcuts, updates
 
 SYNC_SECONDS = 2.0
 
@@ -65,6 +65,13 @@ class NexusGroupItem(bpy.types.PropertyGroup):
     color: bpy.props.IntProperty(min=1, max=settings.GROUP_COLORS, default=1, update=_group_edited)
 
 
+class NexusClashItem(bpy.types.PropertyGroup):
+    keys: bpy.props.StringProperty()
+    keymap: bpy.props.StringProperty()
+    first: bpy.props.StringProperty()
+    second: bpy.props.StringProperty()
+
+
 class NexusAddonItem(bpy.types.PropertyGroup):
     module: bpy.props.StringProperty()
     enabled: bpy.props.BoolProperty()
@@ -77,6 +84,9 @@ class NexusAddonItem(bpy.types.PropertyGroup):
                                      description="Show the add-on first in the Add-ons menu and the launcher")
     group: bpy.props.EnumProperty(name="Group", items=group_items, update=_group_changed)
     selected: bpy.props.BoolProperty(name="Select", description="Select the add-on to change it with others")
+    version: bpy.props.StringProperty()
+    doc_url: bpy.props.StringProperty()
+    update_version: bpy.props.StringProperty()
     backup: bpy.props.BoolProperty(name="Back Up", default=True)
 
 
@@ -91,6 +101,7 @@ def refresh_list():
             group = wm.nexus_groups.add()
             group.gid, group.name, group.color = gid, name, color
         selected = {i.module for i in wm.nexus_addons if i.selected}
+        newer = updates.available()
         wm.nexus_addons.clear()
         for info in addons.collect():
             item = wm.nexus_addons.add()
@@ -104,8 +115,21 @@ def refresh_list():
             item.favorite = settings.is_favorite(info.module)
             item.group = settings.group_of(info.module) or "NONE"
             item.selected = info.module in selected
+            item.version = info.version
+            item.doc_url = info.doc_url
+            item.update_version = newer.get(info.module, "")
+        wm.nexus_clashes.clear()
+        for keys, keymap, first, second in shortcuts.clashes():
+            clash = wm.nexus_clashes.add()
+            clash.keys, clash.keymap, clash.first, clash.second = keys, keymap, first, second
     finally:
         _syncing = False
+
+
+def refresh_later(*seconds):
+    """Read the list again after Blender has had time to finish a download or install."""
+    for delay in seconds:
+        bpy.app.timers.register(lambda: (refresh_list(), None)[1], first_interval=delay)
 
 
 def _item(module):
@@ -463,6 +487,7 @@ def _draw_topbar(self, context):
 
 classes = (
     NexusGroupItem,
+    NexusClashItem,
     NexusAddonItem,
     NEXUS_PT_popover,
     NEXUS_OT_open_addon,
@@ -512,6 +537,7 @@ def register():
         bpy.utils.register_class(cls)
     _register_keymap()
     bpy.types.WindowManager.nexus_groups = bpy.props.CollectionProperty(type=NexusGroupItem)
+    bpy.types.WindowManager.nexus_clashes = bpy.props.CollectionProperty(type=NexusClashItem)
     bpy.types.WindowManager.nexus_addons = bpy.props.CollectionProperty(type=NexusAddonItem)
     bpy.types.TOPBAR_MT_editor_menus.append(_draw_topbar)
     bpy.app.timers.register(_sync_timer, first_interval=0.5, persistent=True)
@@ -525,6 +551,7 @@ def unregister():
     panels.restore_all()
     del bpy.types.WindowManager.nexus_addons
     del bpy.types.WindowManager.nexus_groups
+    del bpy.types.WindowManager.nexus_clashes
     _unregister_keymap()
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)

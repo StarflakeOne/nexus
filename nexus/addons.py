@@ -1,6 +1,7 @@
 """Installed add-ons and extensions: listing, enabling, disabling and uninstalling."""
 
 import os
+import tomllib
 from dataclasses import dataclass
 
 import addon_utils
@@ -15,6 +16,8 @@ class AddonInfo:
     name: str
     enabled: bool
     protected: bool
+    version: str
+    doc_url: str
 
 
 def _protected_roots():
@@ -29,6 +32,17 @@ def _is_protected(mod, roots):
         return True
     path = os.path.normcase(os.path.realpath(path))
     return any(path.startswith(root) for root in roots)
+
+
+def _website(mod):
+    """An extension's website from its manifest; Blender doesn't pass it on as doc_url."""
+    path = os.path.join(os.path.dirname(getattr(mod, "__file__", "") or ""), "blender_manifest.toml")
+    try:
+        with open(path, "rb") as f:
+            website = tomllib.load(f).get("website", "")
+    except (OSError, tomllib.TOMLDecodeError):
+        return ""
+    return website if isinstance(website, str) else ""
 
 
 def enabled_modules():
@@ -50,6 +64,8 @@ def collect():
             name=info.get("name") or module,
             enabled=module in enabled,
             protected=_is_protected(mod, roots),
+            version=".".join(str(v) for v in info.get("version", ())),
+            doc_url=info.get("doc_url") or _website(mod),
         ))
     found.sort(key=lambda a: a.name.casefold())
     return found

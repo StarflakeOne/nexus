@@ -50,6 +50,14 @@ The shortcut can be changed in Add-on Nexus's preferences, under **Interface**.
 - **Hide All**, **Nexus Tab** and **Restore All**, at the bottom, place every enabled add-on with sidebar panels at once.
 - The arrow button next to the search turns on selecting: every row gets a select button, and the bottom row changes several add-ons at once. **All** and **None** select every add-on in the list or none; **Change** enables, disables or marks them as favorites; **Place** places their sidebar panels; **Group** puts them in a group.
 
+### Updates
+
+**Check for Updates**, at the bottom, asks every online extension repository for newer versions, as Blender's Get Extensions page does. It needs **Allow Online Access** in **Preferences › System**. When extensions have newer versions, a bar above the list says how many, with **Update All**.
+
+### Shortcut Clashes
+
+The **Shortcut Clashes** section lists shortcuts that an add-on and another add-on, or an add-on and Blender, put on the same keys in the same editor: the keys, the editor and who uses them. It's closed until you open it, with the count in its header.
+
 ### Groups
 
 The **Groups** section lists your groups in alphabetical order.
@@ -58,6 +66,8 @@ The **Groups** section lists your groups in alphabetical order.
 - The color button gives the group the next of Blender's eight collection colors.
 - The checkbox turns the group on or off: it enables every add-on in it, or disables them all if any is enabled. Disabling an add-on clears the preferences Blender hasn't saved for it, as Blender's own checkbox does.
 - The cross removes the group. Its add-ons stay installed, outside any group.
+- The download button, shown when an extension has a newer version online, updates it.
+- The question mark opens the add-on's documentation or website, for add-ons that give one.
 - The gear button opens the add-on's own preferences.
 - The trash button uninstalls the add-on and deletes its files, after asking. Add-ons that come with Blender can't be uninstalled and have no trash button.
 

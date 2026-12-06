@@ -4,7 +4,7 @@ import os
 
 import bpy
 
-from . import addons, backup, panels, settings, ui
+from . import addons, backup, panels, settings, ui, updates
 
 MANAGE_WIDTH = 600  # Blender scales dialog widths by the interface scale itself.
 
@@ -69,7 +69,7 @@ def _draw_row(layout, item, wm):
     kind = "BLENDER" if item.protected else ("PACKAGE" if item.extension else "PLUGIN")
     left.label(text=item.name, icon=kind)
 
-    right = split.split(factor=0.82)
+    right = split.split(factor=0.7)
     place = right.row(align=True)
     place.prop(item, "group", text="", icon_only=True)
     if item.enabled and item.has_panels:
@@ -81,6 +81,14 @@ def _draw_row(layout, item, wm):
 
     actions = right.row(align=True)
     actions.alignment = "RIGHT"
+    if item.update_version:
+        actions.operator("nexus.update_addon", text="", icon="IMPORT", emboss=False).module = item.module
+    else:
+        actions.label(text="", icon="BLANK1")
+    if item.doc_url:
+        actions.operator("wm.url_open", text="", icon="HELP", emboss=False).url = item.doc_url
+    else:
+        actions.label(text="", icon="BLANK1")
     actions.operator("preferences.addon_show", text="", icon="PREFERENCES", emboss=False).module = item.module
     if item.protected:
         actions.label(text="", icon="BLANK1")
@@ -132,6 +140,23 @@ def _draw_groups(layout, wm):
     col.operator("nexus.new_group", text="New Group", icon="ADD")
 
 
+def _draw_clashes(layout, wm):
+    clashes = list(wm.nexus_clashes)
+    body = _section(layout, "nexus_section_clashes", "Shortcut Clashes",
+                    "ERROR" if clashes else "EVENT_SHIFT", len(clashes), closed=True)
+    if not body:
+        return
+    col = body.column(align=True)
+    for clash in clashes:
+        split = col.split(factor=0.25)
+        split.label(text=clash.keys, icon="KEYINGSET")
+        rest = split.split(factor=0.3)
+        rest.label(text=clash.keymap)
+        rest.label(text=f"{clash.first} and {clash.second}")
+    if not clashes:
+        col.label(text="None")
+
+
 def _draw_stat(grid, value, label, icon):
     col = grid.box().column(align=True)
     col.label(text=str(value), icon=icon)
@@ -157,6 +182,12 @@ def draw_addon_list(layout, wm):
     row.prop(wm, "nexus_select_mode", text="", icon="RESTRICT_SELECT_OFF")
     row.operator("nexus.refresh", text="", icon="FILE_REFRESH")
 
+    newer = [i for i in every if i.update_version]
+    if newer:
+        box = layout.box().row()
+        box.label(text=f"{len(newer)} update{'s' if len(newer) != 1 else ''} available", icon="INTERNET")
+        box.operator("nexus.update_all", text="Update All", icon="IMPORT")
+
     shown = [i for i in every if _shown(i, wm)]
     favorites = [i for i in shown if i.favorite]
     in_sidebar = [i for i in shown if not i.favorite and i.enabled and i.has_panels]
@@ -165,6 +196,7 @@ def draw_addon_list(layout, wm):
     _draw_addon_section(layout, "nexus_section_sidebar", "In the Sidebar", "MENU_PANEL", in_sidebar, wm)
     _draw_addon_section(layout, "nexus_section_others", "Other Add-ons", "PRESET", others, wm, closed=True)
     _draw_groups(layout, wm)
+    _draw_clashes(layout, wm)
 
     selected = _selected(wm) if wm.nexus_select_mode else []
     row = layout.row(align=True)
@@ -185,6 +217,7 @@ def draw_addon_list(layout, wm):
     row = layout.row(align=True)
     row.operator("nexus.backup", text="Back Up…", icon="EXPORT")
     row.operator("nexus.restore", text="Restore…", icon="IMPORT")
+    row.operator("nexus.check_updates", text="Check for Updates", icon="URL")
 
 
 # ---- Manage window --------------------------------------------------------
@@ -354,6 +387,54 @@ class NEXUS_OT_selected_group(bpy.types.Operator):
     def execute(self, context):
         for item in _selected(context.window_manager):
             item.group = self.group
+        return {"FINISHED"}
+
+
+# ---- Updates --------------------------------------------------------------
+
+REFRESH_AFTER = (3.0, 10.0, 30.0)  # Downloads run in the background; read the list again a few times.
+
+
+class NEXUS_OT_check_updates(bpy.types.Operator):
+    bl_idname = "nexus.check_updates"
+    bl_label = "Check for Updates"
+    bl_description = "Ask every online extension repository for newer versions"
+
+    def execute(self, context):
+        if not updates.can_go_online():
+            self.report({"WARNING"}, "Allow Online Access in Preferences › System to check for updates")
+            return {"CANCELLED"}
+        updates.check()
+        ui.refresh_later(*REFRESH_AFTER)
+        return {"FINISHED"}
+
+
+class NEXUS_OT_update_all(bpy.types.Operator):
+    bl_idname = "nexus.update_all"
+    bl_label = "Update All"
+    bl_description = "Install the newer version of every extension that has one"
+
+    def execute(self, context):
+        updates.update_all()
+        ui.refresh_later(*REFRESH_AFTER)
+        return {"FINISHED"}
+
+
+class NEXUS_OT_update_addon(bpy.types.Operator):
+    bl_idname = "nexus.update_addon"
+    bl_label = "Update"
+    bl_description = "Install the newer version of this extension"
+
+    module: bpy.props.StringProperty(options={"HIDDEN"})
+
+    @classmethod
+    def description(cls, context, properties):
+        item = ui._item(properties.module)
+        return f"Update to {item.update_version}" if item else cls.bl_description
+
+    def execute(self, context):
+        updates.update(self.module)
+        ui.refresh_later(*REFRESH_AFTER)
         return {"FINISHED"}
 
 
@@ -529,6 +610,9 @@ classes = (
     NEXUS_OT_selected_action,
     NEXUS_OT_selected_place,
     NEXUS_OT_selected_group,
+    NEXUS_OT_check_updates,
+    NEXUS_OT_update_all,
+    NEXUS_OT_update_addon,
     NEXUS_OT_backup,
     NEXUS_OT_backup_choose,
     NEXUS_OT_restore,
